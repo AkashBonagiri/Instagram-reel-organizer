@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ r.shortcode }}</h1>
+<div class="detail">
+  <div>
+    {% if r.thumb_path %}<img class="bigthumb" src="/thumbs/{{ r.shortcode }}.jpg">{% endif %}
+    <p><b>Author:</b> @{{ r.author_username or '?' }}</p>
+    <p><b>Audio:</b> {{ r.audio_title or '—' }}</p>
+    <p><b>Saved:</b> {{ r.save_date or '?' }} · <b>Collection:</b> {{ r.collection_name or '—' }}</p>
+    <p><b>Status:</b> {{ r.status }} · <b>Tier:</b> t{{ r.fetch_tier_used if r.fetch_tier_used is not none else '—' }}
+       {% if r.has_video_pass %}· video-pass ✓{% endif %}</p>
+    <a class="btn" href="{{ r.url }}" target="_blank">Open on Instagram ↗</a>
+  </div>
+  <div>
+    {% if r.caption %}<h3>Caption</h3><pre class="pre">{{ r.caption }}</pre>{% endif %}
+    {% if sig.get('ocr') %}<h3>OCR text</h3><pre class="pre">{{ sig['ocr'].text_content[:500] }}</pre>{% endif %}
+    {% if sig.get('transcript') %}<h3>Transcript</h3><pre class="pre">{{ sig['transcript'].text_content[:800] }}</pre>{% endif %}
+
+    {% if votes %}<h3>Last votes</h3>
+    <table class="tbl">
+      <tr><th>paths</th><th>conf</th><th>rationale</th></tr>
+      {% for v in votes %}<tr><td>{{ v.category_path }}</td><td>{{ '%.2f' | format(v.confidence) }}</td><td>{{ v.rationale[:110] }}</td></tr>{% endfor %}
+    </table>{% endif %}
+
+    <h3>Categories (up to 3)</h3>
+    <form method="post" action="/reel/{{ r.id }}/recategorize">
+      <div class="catpick">
+      {% for c in taxonomy %}
+        <label class="ck">
+          <input type="checkbox" name="paths" value="{{ c.path }}"
+                 {% if c.path in assigned_paths %}checked{% endif %}
+                 {% if c.path == primary_path %}onclick="this.form.primary.value=this.checked?'{{ c.path }}':''"{% endif %}>
+          {{ c.path }}
+          {% if c.source == 'auto' %}<span class="badge auto">auto</span>{% endif %}
+        </label>
+      {% endfor %}
+      </div>
+      <input type="hidden" name="primary" value="{{ primary_path or '' }}">
+      {% if assigned_paths %}primary: <b>{{ primary_path or '—' }}</b> (uncheck+recheck a box to change){% endif %}
+      <button>Save categories</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

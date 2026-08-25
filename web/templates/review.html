@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Review queue <span class="muted">({{ rows|length }} open)</span></h1>
+{% for r in rows %}
+<div class="reviewcard">
+  <a href="/reel/{{ r.id }}">
+    {% if r.thumb_path %}<img src="/thumbs/{{ r.shortcode }}.jpg">{% else %}<div class="noimg">no thumb</div>{% endif %}
+  </a>
+  <div class="rvbody">
+    <div class="muted">{{ r.reason.replace('_',' ') }}{% if r.conf %} · suggested conf {{ '%.2f' | format(r.conf) }}{% endif %}</div>
+    <div>{{ (r.caption or '')[:160] }}</div>
+    <form method="post" action="/reel/{{ r.id }}/recategorize" class="filterbar">
+      <select name="path">
+        {% for c in taxonomy %}<option value="{{ c.path }}">{{ c.path }}</option>{% endfor %}
+      </select>
+      <button>Confirm</button>
+    </form>
+    <form method="post" action="/review/{{ r.id }}/dismiss">
+      <button class="ghost">Skip (leave uncategorized)</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<p class="muted">Nothing to review. 🎉</p>
+{% endfor %}
+{% endblock %}

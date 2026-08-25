@@ -1,0 +1,32 @@
+# secrets & credentials
+.env
+config/cookies.txt
+config/cookies*
+config.yaml
+config.yaml.bak
+
+# user data — never in git
+imports/
+media/
+data/
+derived/
+logs/
+*.db
+*.db-wal
+*.db-shm
+
+# caches & temp (all redirected to D: by run.ps1)
+.cache/
+.tmp/
+
+# vendored runtimes — users install their own
+runtime/
+
+# private publish-blocklist (personal markers never go public)
+config/publish_blocklist.txt
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Reel Organizer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>
+  <a href="/" class="brand">Reel Organizer</a>
+  <a href="/browse">Browse</a>
+  <a href="/review">Review queue</a>
+  <a href="/taxonomy">Taxonomy</a>
+  <form action="/browse" class="navsearch">
+    <input type="text" name="q_" placeholder="semantic search… (e.g. funny dog cooking)">
+    <button>Search</button>
+  </form>
+</nav>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

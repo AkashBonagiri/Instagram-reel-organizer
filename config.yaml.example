@@ -1,0 +1,44 @@
+# Copy this file to `config.yaml` and adjust for YOUR machine.
+# ffmpeg: install a static build (e.g. gyan.dev "essentials") and point
+#         ffmpeg_bin to its bin\ffmpeg.exe — or remove the line if ffmpeg
+#         is on your PATH.
+# All thresholds below are sane defaults; nothing here is a secret.
+
+runtime:
+  ffmpeg_bin: D:\ReelOrganizer\runtime\ffmpeg\bin\ffmpeg.exe
+
+tier0:                      # unauthenticated public fetches
+  delay_s: [20, 35]         # jittered pause between requests
+  max_retries: 3
+
+tier1:                      # dummy-account cookie fetches (fallback only)
+  enabled: true
+  daily_cap: 120
+  delay_s: [30, 60]
+
+video_pass:                 # transient video processing
+  mode: targeted            # off | targeted | all
+  n_frames: 6
+  whisper_model: small
+
+deep:                       # keyframes+transcript for ALL reels
+  enabled: true
+  daily_cap: 150
+notify:
+  enabled: true
+  update_minutes: 15
+  daily_target_reels: 330
+
+classify:
+  model: gemini-flash-lite-latest
+  votes: 3
+  temperature: 0.7
+  conf_threshold: 0.75
+  unanimous_auto_accept: true
+  daily_cap: 2000           # absolute safety ceiling across the key pool
+  per_key_daily_cap: 250    # soft budget per API key (rotation trigger)
+  prompt_version: v3
+
+web:
+  host: 127.0.0.1           # KEEP localhost unless you set DASH_TOKEN
+  port: 8321

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="cards">
+  <div class="card"><b>{{ total }}</b><span>total reels</span></div>
+  {% for k in ['pending','enriched','final','needs_review','unavailable'] %}
+  <div class="card"><b>{{ stats.get(k, 0) }}</b><span>{{ k.replace('_',' ') }}</span></div>
+  {% endfor %}
+  <div class="card"><b>{{ quota_left }}</b><span>gemini calls left today</span></div>
+  <div class="card"><b>{{ key_usage | length }}×{{ key_usage[0].cap if key_usage else 250 }}</b><span>key pool</span></div>
+  <div class="card"><b>{{ tier1_today.t if tier1_today else 0 }}/120</b><span>tier-1 fetches today</span></div>
+</div>
+
+{% if last_cycle %}
+<p class="muted">last sweep cycle: {{ last_cycle.at }} —
+  {% for k, v in last_cycle.stats.items() %}{{ k }}={{ v }} {% endfor %}</p>
+{% endif %}
+{% if key_usage %}
+<p class="muted">key pool today:
+  {% for k in key_usage %}<span class="badge {{ 'auto' if k.used >= k.cap else '' }}">key#{{ k.idx }}: {{ k.used }}/{{ k.cap }}</span> {% endfor %}
+</p>
+{% endif %}
+
+<h2>Categories</h2>
+{% if cats %}
+<table class="tbl">
+<tr><th>path</th><th>final reels</th></tr>
+{% for c in cats %}<tr><td><a href="/browse?category={{ c.path | urlencode }}">{{ c.path }}</a></td><td>{{ c.n }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="muted">No taxonomy approved yet — run discover-taxonomy then approve.</p>{% endif %}
+
+<h2>Pipeline cheatsheet</h2>
+<pre>run.ps1 -m app ingest            # after new IG export
+run.ps1 -m app enrich --tier 01  # fetch thumbs/captions (resumable)
+run.ps1 -m app signals           # OCR + embeddings
+run.ps1 -m app discover-taxonomy # propose categories
+run.ps1 -m app classify          # vote-classify (respects daily quota)</pre>
+{% endblock %}

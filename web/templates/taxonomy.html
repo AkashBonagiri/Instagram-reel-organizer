@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Taxonomy <span class="muted">({{ approved | length }} active)</span></h1>
+
+<div class="cards">
+  <form method="post" action="/taxonomy/add" class="card formcard">
+    <b>Add category</b>
+    <input name="name" placeholder="name (Title Case)" required>
+    <input name="parent" list="parents" placeholder="parent (optional)">
+    <datalist id="parents">{% for p in parents %}<option value="{{ p }}">{% endfor %}</datalist>
+    <input name="description" placeholder="one-line description">
+    <button>Add</button>
+  </form>
+</div>
+
+{% if pending_merges %}
+<h2>Merge suggestions</h2>
+<table class="tbl">
+  <tr><th>keep</th><th>merge into it</th><th>similarity</th><th></th></tr>
+  {% for m in pending_merges %}
+  <tr>
+    <td>{{ m.keep_path }}</td><td>{{ m.merge_path }}</td><td>{{ '%.2f' | format(m.score) }}</td>
+    <td class="rowbtns">
+      <form method="post" action="/taxonomy/merge/{{ m.id }}/apply"><button>Apply merge</button></form>
+      <form method="post" action="/taxonomy/merge/{{ m.id }}/dismiss"><button class="ghost">Dismiss</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{% if autos %}
+<h2>Auto-created during sweep <span class="muted">(created dynamically by the classifier)</span></h2>
+<table class="tbl">
+<tr><th>path</th><th>description</th><th>edit</th></tr>
+{% for c in autos %}
+<tr>
+  <td>{{ c.path }}</td><td>{{ c.description }}</td>
+  <td><form method="post" action="/taxonomy/rename" class="inline">
+        <input type="hidden" name="cat_id" value="{{ c.id }}">
+        <input name="name" value="{{ c.name }}" size="14">
+        <button>Rename</button></form>
+      <form method="post" action="/taxonomy/retire" class="inline">
+        <input type="hidden" name="cat_id" value="{{ c.id }}">
+        <button class="ghost">Retire</button></form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+{% endif %}
+
+<h2>All categories</h2>
+<table class="tbl">
+<tr><th>path</th><th>src</th><th>description</th><th>edit / retire</th></tr>
+{% for c in approved %}
+<tr>
+  <td>{{ c.path }}</td>
+  <td class="muted">{{ c.source }}</td>
+  <td>{{ c.description }}</td>
+  <td class="rowbtns">
+    <form method="post" action="/taxonomy/rename" class="inline">
+      <input type="hidden" name="cat_id" value="{{ c.id }}">
+      <input name="name" value="{{ c.name }}" size="12">
+      <button>Rename</button>
+    </form>
+    <form method="post" action="/taxonomy/retire" class="inline">
+      <input type="hidden" name="cat_id" value="{{ c.id }}">
+      <button class="ghost">Retire</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

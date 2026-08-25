@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Browse <span class="muted">({{ total }} reels)</span></h1>
+<form class="filterbar">
+  <input type="text" name="q_" value="{{ q }}" placeholder="semantic search…">
+  <select name="category">
+    <option value="">— all categories —</option>
+    {% for c in cats %}<option value="{{ c.path }}" {% if c.path==category %}selected{% endif %}>{{ c.path }}</option>{% endfor %}
+  </select>
+  <button>Filter</button>
+</form>
+
+<div class="grid">
+{% for r in rows %}
+  <a class="tile" href="/reel/{{ r.id }}">
+    {% if r.thumb_path %}<img src="/thumbs/{{ r.shortcode }}.jpg" loading="lazy">{% else %}<div class="noimg">no thumb</div>{% endif %}
+    <div class="cap">{{ (r.caption or r.shortcode)[:70] }}</div>
+    {% if r.cat_path %}<span class="badge">{{ r.cat_path }}</span>{% endif %}
+  </a>
+{% endfor %}
+</div>
+
+<div class="pager">
+  {% if page > 1 %}<a href="/browse?q_={{ q | urlencode }}&category={{ category | urlencode }}&page={{ page-1 }}">← prev</a>{% endif %}
+  <span>page {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="/browse?q_={{ q | urlencode }}&category={{ category | urlencode }}&page={{ page+1 }}">next →</a>{% endif %}
+</div>
+{% endblock %}
